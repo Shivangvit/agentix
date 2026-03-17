@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentix Property Dealers — AI-Powered Property Agent</title>
+  <meta name="description" content="Premium AI-powered property agent platform for Bangalore, Pune & Gurugram">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ═══ API KEY BAR ═══ -->
+<div id="apiBar" class="hidden">
+  <label>🔑 API Key</label>
+  <input type="password" id="apiKeyInput" placeholder="Enter your Anthropic API key (sk-ant-…)">
+  <button onclick="saveApiKey()">Save</button>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div id="app">
+
+  <!-- ─── TOP BAR ─── -->
+  <div id="topBar">
+    <div class="logo-wrap">
+      <div class="logo-icon">🏛</div>
+      <span class="logo-text">Agentix</span>
+      <span class="logo-sub">Property Dealers</span>
+    </div>
+    <span class="aria-badge">Aria · AI Agent</span>
+    <div class="city-pills">
+      <span class="city-pill blr">BLR</span>
+      <span class="city-pill pune">Pune</span>
+      <span class="city-pill ggn">GGN</span>
+    </div>
+    <span class="status-dot"></span>
+    <span id="statusText">online</span>
+    <button id="voiceToggle" title="Toggle voice output" onclick="toggleVoice()">🔇</button>
+  </div>
+
+  <!-- ─── RECORDING BANNER ─── -->
+  <div id="recBanner"><span class="rec-dot"></span>Listening… speak now</div>
+
+  <!-- ─── MAIN LAYOUT ─── -->
+  <div id="mainWrap">
+
+    <!-- ══ CHAT PANEL ══ -->
+    <div id="chatPanel">
+      <div id="chatMessages">
+        <div id="welcomeScreen">
+          <div class="welcome-avatar">🏛</div>
+          <div class="welcome-title">Welcome to Agentix</div>
+          <div class="welcome-sub">I'm Aria, your AI property consultant. How can I help you today?</div>
+          <div class="welcome-chips">
+            <div class="welcome-chip" onclick="sendWelcome('🏠 I want to buy a property')">🏠 Buy a property</div>
+            <div class="welcome-chip" onclick="sendWelcome('🔑 I want to rent a property')">🔑 Rent a property</div>
+            <div class="welcome-chip" onclick="sendWelcome('💰 I want to sell my property')">💰 Sell my property</div>
+            <div class="welcome-chip" onclick="sendWelcome('🏢 Looking for commercial space')">🏢 Commercial space</div>
+            <div class="welcome-chip" onclick="sendWelcome('📍 Show me Bangalore listings')">📍 Bangalore listings</div>
+            <div class="welcome-chip" onclick="sendWelcome('📍 Show me Pune & Gurugram listings')">📍 Pune & Gurugram</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chatInput">
+        <div class="input-row">
+          <button class="emoji-btn" title="Emoji">😊</button>
+          <textarea id="msgInput" rows="1" placeholder="Type a message…"></textarea>
+          <button class="attach-btn" title="Attach">📎</button>
+          <button id="sendBtn" class="mic" onclick="handleSendBtn()">🎤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD PANEL ══ -->
+    <div id="dashPanel">
+      <div class="tabs-bar">
+        <button class="tab-btn active" onclick="switchTab('leads', this)">
+          Leads <span class="tab-badge" id="leadBadge">0</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('listings', this)">Listings</button>
+        <button class="tab-btn" onclick="switchTab('flow', this)">Flow</button>
+        <button class="tab-btn" onclick="switchTab('dashboard', this)">Dashboard</button>
+      </div>
+
+      <div class="tab-content">
+
+        <!-- Leads Tab -->
+        <div class="tab-pane active" id="tab-leads">
+          <div id="leadsContainer">
+            <p style="color:var(--text3);text-align:center;padding:40px 0;font-size:13px">
+              No leads yet. Start chatting with Aria to capture leads.
+            </p>
+          </div>
+        </div>
+
+        <!-- Listings Tab -->
+        <div class="tab-pane" id="tab-listings">
+          <div class="filter-row">
+            <select class="filter-sel" id="filterCity" onchange="renderListings()">
+              <option value="all">All Cities</option>
+              <option value="Bangalore">Bangalore</option>
+              <option value="Pune">Pune</option>
+              <option value="Gurugram">Gurugram</option>
+            </select>
+            <select class="filter-sel" id="filterType" onchange="renderListings()">
+              <option value="all">All Types</option>
+              <option value="Residential">Residential</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+            <select class="filter-sel" id="filterStatus" onchange="renderListings()">
+              <option value="all">All Status</option>
+              <option value="Available">Available</option>
+              <option value="Sold">Sold</option>
+              <option value="Rented">Rented</option>
+            </select>
+          </div>
+          <div id="listingsContainer"></div>
+        </div>
+
+        <!-- Flow Tab -->
+        <div class="tab-pane" id="tab-flow">
+          <div class="section-title">Conversation Flow</div>
+          <div id="flowContainer"></div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-pane" id="tab-dashboard">
+          <div class="section-title">Analytics</div>
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="section-title" style="margin-top:20px">Agents</div>
+          <div class="agents-list" id="agentsList"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SCRIPTS (order matters) ═══ -->
+<script src="js/listings.js"></script>   <!-- Data: LISTINGS, AGENTS, FLOW_STEPS -->
+<script src="js/api.js"></script>        <!-- Anthropic API calls -->
+<script src="js/voice.js"></script>      <!-- Speech recognition & synthesis -->
+<script src="js/flow.js"></script>       <!-- Flow step tracker -->
+<script src="js/leads.js"></script>      <!-- Lead CRM -->
+<script src="js/dashboard.js"></script>  <!-- Analytics & agents -->
+<script src="js/chat.js"></script>       <!-- Chat UI & message handling -->
+<script src="js/app.js"></script>        <!-- Init & global state (must be last) -->
+
+</body>
+</html>
